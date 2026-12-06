@@ -1,0 +1,104 @@
+{#- Christmas look for the Hub. Included only while `season` is set (core.current_season):
+    Admin -> Hub Layout -> Seasonal theme. Everything here is decoration layered over the normal
+    page, so turning it off puts the Hub back exactly as it was. -#}
+{% if season and season.name == 'christmas' %}
+<style>
+:root{--xmas-red:#b3202a;--xmas-red-dk:#7d1219;--xmas-green:#145a3a;--xmas-green-dk:#0b3a25;--xmas-gold:#e8b94a}
+
+/* String of lights across the top of the page */
+.xmas-lights{position:absolute;top:0;left:0;right:0;height:46px;pointer-events:none;z-index:5;overflow:hidden}
+.xmas-lights svg{width:100%;height:100%;display:block}
+.xmas-lights .wire{fill:none;stroke:#2c3b33;stroke-width:1.4;opacity:.7}
+.xmas-lights .bulb{animation:xmas-twinkle 2.4s ease-in-out infinite}
+.xmas-lights .bulb:nth-child(3n){animation-delay:-.8s}
+.xmas-lights .bulb:nth-child(3n+1){animation-delay:-1.6s}
+@keyframes xmas-twinkle{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* Falling snow (canvas, drawn by the script below) */
+#xmas-snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:900}
+
+/* Service card: evergreen with a warm red glow and a few stars */
+.hero{background:radial-gradient(120% 140% at 100% 0%,#1f7a52 0%,var(--xmas-green) 45%,var(--xmas-green-dk) 100%);box-shadow:0 14px 30px rgba(11,58,37,.32)}
+.hero::after{background:rgba(179,32,42,.45)}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background-image:radial-gradient(1.5px 1.5px at 18% 22%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 62% 14%,#fff 50%,transparent 51%),
+  radial-gradient(1.5px 1.5px at 84% 38%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 40% 70%,#fff 50%,transparent 51%),
+  radial-gradient(1px 1px at 92% 78%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 8% 84%,#fff 50%,transparent 51%)}
+.hero .live{background:var(--xmas-gold);box-shadow:0 0 0 3px rgba(232,185,74,.3)}
+.times span.next{color:var(--xmas-green)}
+.hero.soon{background:radial-gradient(120% 140% at 100% 0%,#e0444d 0%,var(--xmas-red) 50%,var(--xmas-red-dk) 100%);box-shadow:0 14px 30px rgba(179,32,42,.35)}
+.hero.soon .times span.next{color:var(--xmas-red)}
+
+/* Christmas greeting chip under "Good Morning" */
+.xmas-chip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 10px 4px 8px;border-radius:99px;
+  background:rgba(179,32,42,.09);color:var(--xmas-red);font-size:.7rem;font-weight:700;letter-spacing:.04em}
+.xmas-chip i{color:var(--xmas-gold);font-size:.8rem}
+
+/* Optional admin message (e.g. Christmas Eve service times) */
+.xmas-msg{display:flex;gap:12px;align-items:center;margin:16px 16px 0;padding:14px 16px;border-radius:22px;
+  background:var(--card);color:var(--text);box-shadow:0 6px 22px rgba(0,0,0,.07);border:1.5px solid rgba(232,185,74,.55);position:relative;overflow:hidden}
+.xmas-msg > i{width:44px;height:44px;border-radius:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  font-size:1.25rem;background:var(--xmas-red);color:var(--xmas-gold)}
+.xmas-msg div{font-size:.84rem;line-height:1.5;color:var(--sub);white-space:pre-line}
+.xmas-msg b{display:block;font-family:'DM Serif Display',serif;font-weight:400;font-size:1.1rem;color:var(--xmas-green);margin-bottom:1px}
+
+/* Small touches elsewhere */
+.notes .band{background:{{ site_settings.get('hub_msg_bg') or 'linear-gradient(135deg,var(--xmas-red),#d2453c)' }}}
+.notes .open{background:var(--xmas-red)}
+.sec h3::before{content:"\2726";color:var(--xmas-gold);margin-right:6px}
+.cal span{background:var(--xmas-red)}
+.tab .serve{background:var(--xmas-green);box-shadow:0 8px 18px rgba(20,90,58,.4)}
+.tab .on{color:var(--xmas-green)}
+.logo{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--xmas-red),0 2px 10px rgba(0,0,0,.08)}
+
+@media (prefers-reduced-motion:reduce){.xmas-lights .bulb{animation:none}#xmas-snow{display:none}}
+</style>
+
+<div class="xmas-lights" aria-hidden="true">
+  <svg viewBox="0 0 430 46" preserveAspectRatio="none">
+    {#- Four swags; on each, y = 6 + 40·t·(1 − t) where t is the position along the swag. -#}
+    <path class="wire" d="M0 6 Q53.75 26 107.5 6 Q161.25 26 215 6 Q268.75 26 322.5 6 Q376.25 26 430 6"/>
+    <g>
+      {% set colors = ['#e23b3b', '#e8b94a', '#2fa36b', '#3b8de2'] %}
+      {% for x in [16, 36, 54, 72, 92, 124, 144, 162, 180, 200, 231, 251, 269, 287, 307, 339, 359, 377, 395, 415] %}
+      {%- set t = (x % 107.5) / 107.5 -%}
+      <ellipse class="bulb" cx="{{ x }}" cy="{{ '%.1f'|format(6 + 40 * t * (1 - t) + 5) }}" rx="3.2" ry="4.8" fill="{{ colors[loop.index0 % 4] }}"/>
+      {% endfor %}
+    </g>
+  </svg>
+</div>
+<canvas id="xmas-snow" aria-hidden="true"></canvas>
+<script>
+// Light snowfall. Stops when the tab is hidden and is skipped for "reduce motion" users.
+(function () {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var c = document.getElementById('xmas-snow'), ctx = c.getContext('2d'), flakes = [], w, h, dpr, raf;
+  function size() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = c.width = innerWidth * dpr; h = c.height = innerHeight * dpr;
+  }
+  function flake(top) {
+    return { x: Math.random() * w, y: top ? -10 : Math.random() * h, r: (Math.random() * 2.2 + .8) * dpr,
+             s: (Math.random() * .6 + .35) * dpr, d: Math.random() * Math.PI * 2, o: Math.random() * .5 + .4 };
+  }
+  size();
+  for (var i = 0; i < 45; i++) flakes.push(flake(false));
+  function tick() {
+    ctx.clearRect(0, 0, w, h);
+    flakes.forEach(function (f, i) {
+      f.d += .01; f.y += f.s; f.x += Math.sin(f.d) * .35 * dpr;
+      if (f.y > h + 10) flakes[i] = flake(true);
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,' + f.o + ')'; ctx.shadowColor = 'rgba(120,150,170,.5)'; ctx.shadowBlur = 2 * dpr;
+      ctx.fill();
+    });
+    raf = requestAnimationFrame(tick);
+  }
+  tick();
+  addEventListener('resize', size);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) cancelAnimationFrame(raf); else tick();
+  });
+})();
+</script>
+{% endif %}

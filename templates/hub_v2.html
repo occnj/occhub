@@ -29,7 +29,7 @@ body{background:var(--bg);{% if site_settings.get('ui_background_image') %}backg
   font-family:'DM Sans',sans-serif;color:var(--text);display:flex;justify-content:center;min-height:100vh;padding-bottom:110px}
 .shell{width:100%;max-width:430px}
 
-.top{display:flex;justify-content:space-between;align-items:center;padding:58px 20px 14px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:58px 20px 14px;position:relative}
 .date{font-size:.68rem;letter-spacing:.16em;color:var(--sub);font-weight:600}
 .hello{font-family:'DM Serif Display',serif;font-size:1.85rem;line-height:1.1;margin-top:4px}
 .logo{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.06)}
@@ -131,7 +131,8 @@ body{background:var(--bg);{% if site_settings.get('ui_background_image') %}backg
 {%- endmacro %}
 <div class="shell">
   <div class="top">
-    <div><div class="date">{{ date }}</div><div class="hello">{{ greeting }}</div></div>
+    <div><div class="date">{{ date }}</div><div class="hello">{{ season.greeting if season and season.greeting else greeting }}</div>
+      {% if season %}<div class="xmas-chip"><i class="bi bi-star-fill"></i> {{ 'Christ is born, rejoice!' if season.greeting == 'Merry Christmas' else 'Christmas at Oasis' }}</div>{% endif %}</div>
     <img src="/static/{{ settings.logo_path if settings.logo_path else 'logo.png' }}" class="logo" alt="Oasis">
   </div>
 
@@ -150,6 +151,10 @@ body{background:var(--bg);{% if site_settings.get('ui_background_image') %}backg
     </div>
     <div class="times">{% for t in service.times %}<span data-t="{{ t }}">{{ service.labels[loop.index0] }}</span>{% endfor %}</div>
   </div>
+  {% endif %}
+
+  {% if season and season.message %}
+  <div class="xmas-msg"><i class="bi bi-gift-fill"></i><div><b>Christmas at Oasis</b>{{ season.message }}</div></div>
   {% endif %}
 
   <div class="notes">
@@ -212,6 +217,7 @@ body{background:var(--bg);{% if site_settings.get('ui_background_image') %}backg
 </div>
 
 {% include '_hub_overlays.html' %}
+{% include '_season.html' %}
 
 <div id="more-sheet" class="modal-overlay" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="modal-sheet">

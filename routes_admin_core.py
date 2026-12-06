@@ -160,6 +160,8 @@ def admin_hub_layout():
             'service_times': ', '.join(sorted(set(parsed))),
             'service_starting_minutes': str(max(0, min(60, int_or(request.form.get('service_starting_minutes'), 2)))),
             'service_title': request.form.get('service_title', '').strip() or 'Worship with us',
+            'season_theme': request.form.get('season_theme') if request.form.get('season_theme') in SEASON_CHOICES else 'auto',
+            'season_message': request.form.get('season_message', '').strip()[:400],
         }
         conn = get_db()
         for key, value in values.items():

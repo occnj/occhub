@@ -150,11 +150,36 @@ def hub_colors(settings):
             colors[key] = (settings.get(key) or (settings.get(theme_key) if theme_key else '') or default).strip()
     return colors
 
+# Seasonal look for the Hub. Admin -> Hub Layout picks 'auto' (the default: on from Dec 1 through
+# Jan 6, Epiphany), 'christmas' (always on) or 'off'.
+SEASON_CHOICES = ('auto', 'christmas', 'off')
+
+
+def christmas_window(today):
+    return today.month == 12 or (today.month == 1 and today.day <= 6)
+
+
+def current_season(settings, today=None):
+    """{'name': 'christmas', 'greeting': ..., 'message': ...} while the Christmas look is on, else None."""
+    today = today or date.today()
+    choice = (settings.get('season_theme') or 'auto').strip()
+    if choice == 'off' or (choice != 'christmas' and not christmas_window(today)):
+        return None
+    if today.month == 12 and today.day in (24, 25):
+        greeting = 'Merry Christmas'
+    elif (today.month, today.day) in ((12, 31), (1, 1)):
+        greeting = 'Happy New Year'
+    else:
+        greeting = ''
+    return {'name': 'christmas', 'greeting': greeting,
+            'message': (settings.get('season_message') or '').strip()}
+
+
 @app.context_processor
 def inject_site_settings():
     settings = all_settings()
     return {'site_settings': settings, 'hub_colors': hub_colors(settings),
-            'hub_color_groups': HUB_COLOR_GROUPS}
+            'hub_color_groups': HUB_COLOR_GROUPS, 'season': current_season(settings)}
 
 
 def allowed_file(f): return '.'in f and f.rsplit('.',1)[1].lower() in ALLOWED_EXTENSIONS

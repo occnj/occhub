@@ -98,3 +98,33 @@ def test_admin_rejects_bad_times(admin, db):
 def test_admin_page_renders(admin):
     html = admin.get('/admin/hub-layout').get_data(as_text=True)
     assert '8:30 AM, 10:00 AM, 11:30 AM' in html and 'Starting now' in html
+
+
+# Christmas look (core.current_season, templates/_season.html)
+from datetime import date
+import core
+
+
+@pytest.mark.parametrize('choice, day, on', [
+    ('auto', date(2026, 12, 1), True), ('auto', date(2027, 1, 6), True), ('auto', date(2027, 1, 7), False),
+    ('auto', date(2026, 11, 30), False), ('christmas', date(2026, 7, 4), True), ('off', date(2026, 12, 25), False),
+    ('', date(2026, 12, 10), True),
+])
+def test_current_season(choice, day, on):
+    assert bool(core.current_season({'season_theme': choice}, day)) is on
+
+
+def test_christmas_greeting_only_on_eve_and_day():
+    assert core.current_season({}, date(2026, 12, 24))['greeting'] == 'Merry Christmas'
+    assert core.current_season({}, date(2026, 12, 25))['greeting'] == 'Merry Christmas'
+    assert core.current_season({}, date(2026, 12, 10))['greeting'] == ''
+
+
+def test_hub_shows_christmas_look_and_message(client, db):
+    _set(db, season_theme='christmas', season_message='Candlelight Service · Dec 24 · 7 PM')
+    html = client.get('/hub').get_data(as_text=True)
+    assert 'xmas-snow' in html and 'xmas-lights' in html and 'Candlelight Service' in html
+    _set(db, season_theme='off', season_message='')
+    html = client.get('/hub').get_data(as_text=True)
+    assert 'xmas-snow' not in html and 'xmas-chip' not in html
+    _set(db, season_theme='auto')

@@ -54,6 +54,28 @@
   </div>
 
   <div class="card" style="margin-top:20px;">
+    <div class="card-header"><div class="card-title"><i class="bi bi-snow"></i> Seasonal theme</div></div>
+    <div class="card-body">
+      {% for value, label, note in [('auto', 'Automatic', 'Christmas look from December 1 through January 6, then back to normal on its own'),
+                                     ('christmas', 'Christmas, always on', 'Keep the Christmas look on regardless of the date'),
+                                     ('off', 'Off', 'Never show the Christmas look')] %}
+      <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;margin-bottom:12px;text-transform:none;letter-spacing:0;">
+        <input type="radio" name="season_theme" value="{{ value }}" {% if (settings.get('season_theme') or 'auto') == value %}checked{% endif %} style="accent-color:#13677A;margin-top:3px;">
+        <span><b style="font-size:0.9rem;">{{ label }}</b><br><span style="font-size:0.8rem;color:#6e6e73;">{{ note }}</span></span>
+      </label>
+      {% endfor %}
+      <div class="form-group" style="margin-top:8px;">
+        <label class="form-label">Christmas message (optional)</label>
+        <textarea name="season_message" class="form-control" rows="3" maxlength="400" placeholder="Christmas Eve Candlelight Service · Dec 24 · 7:00 PM">{{ settings.get('season_message') or '' }}</textarea>
+      </div>
+      <div style="font-size:0.8rem;color:#6e6e73;line-height:1.6;">
+        While the Christmas look is on, the Hub gets lights, gentle snow, evergreen and red colours, and says
+        <b>Merry Christmas</b> on Dec 24–25. The message, if you write one, shows in a red card under the service countdown.
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px;">
     <div class="card-header"><div class="card-title"><i class="bi bi-info-circle"></i> Where the rest comes from</div></div>
     <div class="card-body" style="font-size:0.84rem;line-height:1.8;color:#3a3a3c;">
       <b>Today's Notes</b>: the newest note in Sermon Notes &middot;
